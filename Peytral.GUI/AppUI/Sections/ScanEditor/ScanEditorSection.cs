@@ -35,12 +35,9 @@ public partial class ScanEditorSection : VBoxContainer
 
   public override void _Ready()
   {
-    var dataPath = new DirectoryInfo(Path.Combine(OS.GetUserDataDir(), "scanners"));
-    dataPath.Create();
-
     BtnNewPlain.Pressed += () => ElementList.AddNewElement(false);
     BtnNewRegex.Pressed += () => ElementList.AddNewElement(true);
-    BtnLoad.Pressed += () => DialogManager.RequestFile(LoadScanner, ["*.tres"], Path.Combine(OS.GetUserDataDir(), "scanners", "scanner.tres"));
+    BtnLoad.Pressed += () => DialogManager.RequestFile(LoadScanner, ["*.tres"], Paths.DefaultScannerFile);
     BtnClear.Pressed += () =>
     {
       ElementList.Clear();
@@ -51,7 +48,7 @@ public partial class ScanEditorSection : VBoxContainer
       DialogManager.RequestSaveFile(
         SaveScannerResource,
         ["*.tres"],
-        Path.Combine(dataPath.FullName, "scanner.tres"));
+        Paths.DefaultScannerFile);
 
     var idx = 0;
     ScannerTypeDropdown.Clear();

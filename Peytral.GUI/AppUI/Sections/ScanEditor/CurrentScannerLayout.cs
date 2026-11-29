@@ -62,13 +62,10 @@ public partial class CurrentScannerLayout : VBoxContainer
 
   private void ShowScannerPackSaveDialogue()
   {
-    var path = new DirectoryInfo(Path.Combine(OS.GetUserDataDir(), "ScannerPacks"));
-    path.Create();
-
     DialogManager.RequestSaveFile(
       SaveScannerPackagePicked,
       ["*.tres"],
-      Path.Combine(path.FullName, "ScannerPack.tres"));
+      Paths.DefaultPackFile);
   }
 
   private void LoadScannerPackagePicked(string[] paths)
@@ -99,13 +96,10 @@ public partial class CurrentScannerLayout : VBoxContainer
 
   private void ShowScannerPackLoadDialogue()
   {
-    var path = new DirectoryInfo(Path.Combine(OS.GetUserDataDir(), "ScannerPacks"));
-    path.Create();
-
     DialogManager.RequestFiles(
       LoadScannerPackagePicked,
       ["*.tres"],
-      Path.Combine(path.FullName, "ScannerPack.tres"));
+      Paths.DefaultPackFile);
   }
 
   private ScannerPrefab Constructor()
@@ -146,10 +140,9 @@ public partial class CurrentScannerLayout : VBoxContainer
 
   private void ShowScannerFilePicker()
   {
-    var path = Path.Combine(OS.GetUserDataDir(), "scanners", "scanner.tres");
     DialogManager.RequestFiles(
       ScannerFilesPicked,
       ["*.tres"],
-      path);
+      Paths.DefaultScannerFile);
   }
 }

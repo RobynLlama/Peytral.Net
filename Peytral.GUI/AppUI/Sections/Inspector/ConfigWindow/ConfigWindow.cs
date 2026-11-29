@@ -45,7 +45,7 @@ public partial class ConfigWindow : Window
     BtnChooseDefaultScanners.Pressed += () => DialogManager.RequestFile(
       path => DefaultScanners.Text = path,
       ["*.tres"],
-      Path.Combine(OS.GetUserDataDir(), "ScannerPacks", "MyScanner.tres")
+      Paths.DefaultPackFile
     );
   }
 
