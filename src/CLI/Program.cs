@@ -57,5 +57,5 @@ foreach (var item in results.Observations)
   Console.WriteLine(item);
 
 Console.WriteLine("\nProject files: ");
-foreach (var (name, data) in ctx.VirtualProject)
+foreach (var (name, data) in ctx.VirtualProject.GetEnumerable(ctx.Config.VTreeRootOverride))
   Console.WriteLine($"  {name}, size: {data.Length}");
