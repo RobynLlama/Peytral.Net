@@ -4,10 +4,13 @@ using Peytral.VirtualTree;
 
 namespace Peytral.Scanners.Mapping;
 
-public class FullProjectLineMap(VTree projectFiles) : ConcurrentDictionary<string, DocumentLineMap>
+public class FullProjectLineMap : ConcurrentDictionary<string, DocumentLineMap>
 {
-
-  private readonly VTree ProjectFiles = projectFiles;
+  public FullProjectLineMap(VTree project, string mountPoint)
+  {
+    foreach (var file in project.GetEnumerable(mountPoint))
+      base[file.Key] = new(file.Value);
+  }
 
   public new bool TryGetValue(string key, [NotNullWhen(true)] out DocumentLineMap? value)
   {
@@ -16,13 +19,6 @@ public class FullProjectLineMap(VTree projectFiles) : ConcurrentDictionary<strin
     if (base.TryGetValue(key, out var map))
     {
       value = map;
-      return true;
-    }
-
-    //search for the file by key in our project files and make a new one
-    if (ProjectFiles.TryGetValue(key, out var data))
-    {
-      this[key] = value = new DocumentLineMap(data);
       return true;
     }
 

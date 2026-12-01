@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Security.Cryptography;
@@ -131,12 +132,12 @@ public sealed partial class ScanContext : IDisposable
       if (info.Exists)
       {
         using GZipStream gZip = new(info.OpenRead(), CompressionMode.Decompress);
-        if (VTree.TryDeserialize(Config.VTreeRootOverride, gZip, out var data))
+        if (VTree.TryDeserialize(gZip, out var data))
           return data;
       }
     }
 
-    var tree = TreeProjectWriter.CreateFromModule(AssemblyModule, Config.VTreeRootOverride).DecompileProject();
+    var tree = TreeProjectWriter.CreateFromModule(AssemblyModule).DecompileProject();
 
     if (AssemblyInspector.CacheEnabled)
     {
@@ -148,7 +149,7 @@ public sealed partial class ScanContext : IDisposable
     return tree;
   }
   private DocumentLineMap ConstructLineMap() => new(FullSourceBlob);
-  private FullProjectLineMap LazyLoadProjectMap() => new(VirtualProject);
+  private FullProjectLineMap LazyLoadProjectMap() => new(VirtualProject, Config.VTreeRootOverride);
   private string HashAssembly()
   {
     string initial = $"{Assembly.FullName}|{Assembly.MainModule.Mvid}|{Length}";

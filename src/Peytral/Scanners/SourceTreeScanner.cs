@@ -25,7 +25,7 @@ public class SourceTreeScanner : IAssemblyScanner
   {
     List<Observation> obs = [];
 
-    foreach (var item in context.VirtualProject)
+    foreach (var item in context.VirtualProject.GetEnumerable())
     {
       if (!context.ProjectLineMap.TryGetValue(item.Key, out var map))
         throw new InvalidOperationException($"Unable to fetch line map for project file: {item.Key}");

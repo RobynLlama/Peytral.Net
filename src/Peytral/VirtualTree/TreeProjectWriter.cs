@@ -11,9 +11,9 @@ namespace Peytral.VirtualTree;
 /// into a VTree in memory rather than on the disk.
 /// </summary>
 /// <remarks>Does not support resource handling, use the AssemblyDefinition to read those if you want them</remarks>
-public class TreeProjectWriter(IAssemblyResolver assemblyResolver, DecompilerSettings settings, PEFile file, string keyPrefix) : WholeProjectDecompiler(settings, assemblyResolver, null, null, null)
+public class TreeProjectWriter(IAssemblyResolver assemblyResolver, DecompilerSettings settings, PEFile file) : WholeProjectDecompiler(settings, assemblyResolver, null, null, null)
 {
-  public readonly VTree FileTree = new(keyPrefix);
+  public readonly VTree FileTree = new();
   public readonly PEFile Target = file;
 
   /// <summary>
@@ -37,10 +37,10 @@ public class TreeProjectWriter(IAssemblyResolver assemblyResolver, DecompilerSet
       UseNestedDirectoriesForNamespaces = true,
     };
 
-    return new(resolver, settings, peFile, keyPrefix);
+    return new(resolver, settings, peFile);
   }
 
-  public static TreeProjectWriter CreateFromModule(PEFile module, string keyPrefix)
+  public static TreeProjectWriter CreateFromModule(PEFile module)
   {
 
     var resolver = new UniversalAssemblyResolver(
@@ -55,7 +55,7 @@ public class TreeProjectWriter(IAssemblyResolver assemblyResolver, DecompilerSet
       UseNestedDirectoriesForNamespaces = true,
     };
 
-    return new(resolver, settings, module, keyPrefix);
+    return new(resolver, settings, module);
   }
 
   public static TreeProjectWriter CreateFromStream(Stream assemblyData, string keyPrefix)
@@ -73,7 +73,7 @@ public class TreeProjectWriter(IAssemblyResolver assemblyResolver, DecompilerSet
       UseNestedDirectoriesForNamespaces = true,
     };
 
-    return new(resolver, settings, peFile, keyPrefix);
+    return new(resolver, settings, peFile);
   }
 
   /// <summary>
@@ -89,7 +89,7 @@ public class TreeProjectWriter(IAssemblyResolver assemblyResolver, DecompilerSet
     //There is a known issue where using any rootName override
     //will make the cache unhappy, fix will be to make the root
     //override ephemeral within the cache, WIP
-    DecompileProject(Target, FileTree.KeyPrefix);
+    DecompileProject(Target, string.Empty);
     return FileTree;
   }
 
