@@ -1,56 +1,67 @@
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 
 namespace Peytral.VirtualTree;
 
-public class VTree(string keyPrefix) : ConcurrentDictionary<string, string>
+public class VTree
 {
 
-  public readonly string KeyPrefix = keyPrefix;
+  private readonly ConcurrentDictionary<string, string> backingCollection = [];
   public StreamWriter GetWriterByPath(string path) =>
     new(new TreeMemoryStream(path, this));
+
+  public VTree() { }
+  public VTree(IEnumerable<KeyValuePair<string, string>> data)
+  {
+    backingCollection = new ConcurrentDictionary<string, string>(data);
+  }
+
+  public IEnumerable<KeyValuePair<string, string>> GetEnumerable(string mountPoint = "/")
+  {
+    foreach (var item in backingCollection)
+      yield return new(Path.Combine(mountPoint, item.Key), item.Value);
+  }
+
+  public string this[string key]
+  {
+    set
+    {
+      backingCollection[key] = value;
+    }
+  }
 
   public void Serialize(Stream stream)
   {
     BinaryWriter writer = new(stream);
     //write item count
-    writer.Write(Keys.Count);
-    var usedKey = KeyPrefix != "/";
+    writer.Write(backingCollection.Keys.Count);
 
-    foreach ((string key, string item) in this)
+    foreach ((string key, string item) in backingCollection)
     {
-      if (usedKey)
-        writer.Write(key[(KeyPrefix.Length + 1)..]);
-      else
-        writer.Write(key);
-
+      writer.Write(key);
       writer.Write(item);
     }
   }
 
-  public static bool TryDeserialize(string keyPrefix, Stream stream, [NotNullWhen(true)] out VTree? result)
+  public static bool TryDeserialize(Stream stream, [NotNullWhen(true)] out VTree? result)
   {
     BinaryReader reader = new(stream);
-    result = new(keyPrefix);
-    //read item count
+
     try
     {
+      List<KeyValuePair<string, string>> data = [];
       var items = reader.ReadInt32();
-      var usedKey = keyPrefix != "/";
       for (int i = 0; i < items; i++)
       {
-        string key;
-        if (usedKey)
-          key = Path.Combine(keyPrefix, reader.ReadString());
-        else
-          key = reader.ReadString();
-
+        var key = reader.ReadString();
         var value = reader.ReadString();
-        result[key] = value;
+        data.Add(new(key, value));
       }
 
+      result = new(data);
       return true;
     }
     catch (Exception)
