@@ -17,7 +17,7 @@ public sealed partial class ScanContext : IDisposable
 {
   public readonly AssemblyDefinition Assembly;
   private bool _disposed = false;
-  private readonly MemoryStream? BackingStream;
+  private readonly SharedStream? BackingStream;
   private readonly PEFile AssemblyModule;
 
   public readonly string FullName;
@@ -159,7 +159,7 @@ public sealed partial class ScanContext : IDisposable
   public void Dispose()
   {
     ObjectDisposedException.ThrowIf(_disposed, this);
-    BackingStream?.Dispose();
+    BackingStream?.DisposeInternal();
     AssemblyModule.Dispose();
     _disposed = true;
   }
