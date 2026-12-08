@@ -152,7 +152,7 @@ public partial class SourceCodeEditor : CodeEdit
       return;
 
     KeyValuePair<string, string> sentinel = new("INVALID", string.Empty);
-    var document = results.SelectMany(x => x.Context.VirtualProject)
+    var document = results.SelectMany(x => x.Context.VirtualProject.GetEnumerable())
       .FirstOrDefault(x => x.Key.Equals(documentPath, StringComparison.OrdinalIgnoreCase), sentinel);
 
     if (string.IsNullOrEmpty(document.Value))

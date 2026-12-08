@@ -64,16 +64,18 @@ public partial class InspectorSection : VBoxContainer
       return;
     }
 
+    var discriminator = 0;
+
     foreach (var result in DocumentManager.LastScanResults)
     {
-      var prefix = result.Context.VirtualProject.KeyPrefix + '/';
+
+      var prefix = $"{result.Context.Assembly.Name.Name}.{discriminator++}";
 
       if (ConfigManager.CurrentConfig.ExportIncludesFileTrees)
       {
-        foreach (var item in result.Context.VirtualProject)
+        foreach (var item in result.Context.VirtualProject.GetEnumerable())
         {
-          var fileName = item.Key.TrimPrefix(prefix);
-          using var writer = new StreamWriter(zip.CreateEntry(Path.Combine(prefix, "project", fileName)).Open());
+          using var writer = new StreamWriter(zip.CreateEntry(Path.Combine(prefix, "project", item.Key)).Open());
           writer.Write(item.Value);
         }
       }
