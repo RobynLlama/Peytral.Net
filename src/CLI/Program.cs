@@ -42,7 +42,7 @@ IAssemblyScanner[] scanners = [
   {
     PlainTextRules = DemoLists.AssemblyReferencePlainTextRules,
   },
-  //new ResourceScanner(),
+  new ResourceScanner(),
 ];
 
 var results = await AssemblyInspector.ScanAssembliesAsync([ctx], scanners);

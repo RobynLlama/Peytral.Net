@@ -8,6 +8,7 @@ using System.Resources;
 using Mono.Cecil;
 using Peytral.Observations;
 using Peytral.Scanners.Models;
+using Peytral.Scanners.Models.Resources;
 using Peytral.Scanners.Rules;
 
 namespace Peytral.Scanners;
@@ -112,83 +113,21 @@ public class ResourceScanner : IAssemblyScanner
 
   public IReadOnlyCollection<Observation> Scan(ScanContext context)
   {
-    Resource[] resources = [.. context.Assembly.Modules.SelectMany(x => x.Resources)];
     List<Observation> obs = [];
+    var location = context.Assembly.Name.Name;
 
-    foreach (var item in resources)
+    foreach (var item in context.Resources)
     {
-      //juicy pattern matching
-      switch (item)
+      foreach (var pattern in Rules)
       {
-        //embedded resx resource stream
-        case EmbeddedResource emb when emb.Name.EndsWith(".resources", StringComparison.OrdinalIgnoreCase):
-          using (ResourceReader reader = new(new MemoryStream(emb.GetResourceData())))
-          {
-            foreach (DictionaryEntry entry in reader)
-            {
-              if (entry.Key?.ToString() is { } name)
-              {
-                reader.GetResourceData(name, out var type, out var data);
-                obs.Add(CheckItem(name, context.Assembly.Name.Name, data));
-              }
-            }
-          }
-          break;
-
-        //compressed costura item
-        case EmbeddedResource emb when emb.Name.StartsWith("costura", StringComparison.OrdinalIgnoreCase) && emb.Name.EndsWith(".compressed", StringComparison.OrdinalIgnoreCase):
-          {
-            //account for costura32/costura64 name scheme
-            var logicalName = emb.Name[(emb.Name.IndexOf('.') + 1)..^11];
-            var stream = emb.GetResourceStream();
-            using DeflateStream gunzip = new(stream, CompressionMode.Decompress);
-            using MemoryStream data = new();
-            gunzip.CopyTo(data);
-            data.Position = 0;
-            obs.Add(CheckItem(logicalName, context.Assembly.Name.Name, data.ToArray()));
-          }
-          break;
-
-        //standard embedded resource
-        case EmbeddedResource emb:
-          obs.Add(CheckItem(emb.Name, context.Assembly.Name.Name, emb.GetResourceData()));
-          break;
-
-        //link
-        case LinkedResource link:
+        if (pattern.MatchesSequence(item.RawBytes))
           obs.Add(new ResourceObservation(
-            ScannerName, SeverityLevel.Message,
-            item.Name, context.Assembly.Name.Name, "Linked File",
-            $"Linked File points to {link.File}", []));
-          break;
-
-        //satellite assembly link
-        case AssemblyLinkedResource asm:
-          obs.Add(new ResourceObservation(
-            ScannerName, SeverityLevel.Message,
-            item.Name, context.Assembly.Name.Name, "Satellite Assembly Link",
-            $"Link Assembly points to {asm.Assembly.FullName}", []));
-          break;
+            ScannerName, pattern.Severity,
+            item.Name, location,
+            pattern.Summary, pattern.Analysis));
       }
     }
 
     return obs;
-  }
-
-  public ResourceObservation CheckItem(string name, string location, byte[] data)
-  {
-    foreach (var pattern in Rules)
-    {
-      if (pattern.MatchesSequence(data))
-        return new(
-          ScannerName, pattern.Severity,
-          name, location,
-          pattern.Summary, pattern.Analysis, data);
-    }
-
-    return new(
-      ScannerName, SeverityLevel.Message,
-      name, location,
-      "Nothing Unusual", "No unusual signatures in this resource", data);
   }
 }

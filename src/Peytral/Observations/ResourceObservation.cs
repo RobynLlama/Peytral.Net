@@ -1,5 +1,3 @@
-using ICSharpCode.Decompiler.Metadata;
-
 namespace Peytral.Observations;
 
 public record ResourceObservation(
@@ -8,6 +6,5 @@ public record ResourceObservation(
   string ResourceName,
   string ResourceLocation,
   string Summary,
-  string Description,
-  byte[] ResourceData
+  string Description
 ) : Observation(ScannerName, Severity, Summary, Description, $"{ResourceLocation} → {ResourceName}");
