@@ -48,13 +48,22 @@ public partial class ProjectTree : Tree
     Dictionary<string, TreeItem> cache = [];
 
     //Select all items and order by depth
-    var depthFirstVTree = results
-      .SelectMany(x => x.Context.VirtualProject)
-      .OrderBy(x => x.Key, new DepthFirstComparer());
+    var disc = 0;
+
+    List<(string OriginPath, string VirtualPath, string Data)> unsortedItems = [];
+
+    foreach (var result in results)
+    {
+      var prefix = $"{result.Context.Assembly.Name.Name}.{disc++}";
+      foreach (var item in result.Context.VirtualProject.GetEnumerable())
+        unsortedItems.Add((item.Key, Path.Combine(prefix, item.Key), item.Value));
+    }
+
+    var depthFirstVTree = unsortedItems.OrderBy(x => x.VirtualPath, new DepthFirstComparer());
 
     foreach (var item in depthFirstVTree)
     {
-      var fullPath = item.Key;
+      var fullPath = item.VirtualPath;
       string[] parts = fullPath.Split(Path.DirectorySeparatorChar);
 
       TreeItem currentParent = root;
@@ -94,12 +103,13 @@ public partial class ProjectTree : Tree
       fileItem.SetIcon(0, FileIcon);
       fileItem.SetText(0, fileName);
       //Add file size
-      fileItem.SetText(1, item.Value.Length.ToString());
+      fileItem.SetText(1, item.Data.Length.ToString("N2"));
       fileItem.SetTextAlignment(1, HorizontalAlignment.Right);
 
       //Files that can be opened store their path in the meta
+      //use the raw path here not the prefixed path
       if (WhiteListExt.Contains(Path.GetExtension(fullPath)))
-        fileItem.SetMetadata(0, fullPath);
+        fileItem.SetMetadata(0, item.OriginPath);
       else
         //Only .cs files are whitelisted for the editor right now
         //This is to handle embedded resources that may show up here
