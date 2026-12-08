@@ -44,7 +44,7 @@ public static class AssemblyInspector
       CacheEnabled = false;
     }
   }
-  public static async Task<ScanResult> ScanAssemblyAsync(ScanContext ctx, IEnumerable<IAssemblyScanner> scanners, CancellationToken cancellationToken = default)
+  private static async Task<ScanResult> ScanAssemblyAsync(ScanContext ctx, IEnumerable<IAssemblyScanner> scanners, CancellationToken cancellationToken = default)
   {
     //Create tasks
     Task<IReadOnlyCollection<Observation>>[] tasks = scanners
@@ -68,23 +68,17 @@ public static class AssemblyInspector
   public static async Task<IEnumerable<ScanResult>> ScanAssembliesAsync(IEnumerable<ScanContext> contexts, IEnumerable<IAssemblyScanner> scanners)
   {
     List<Task<ScanResult>> scans = [];
+    List<ScanContext> discoveredCtxs = [];
+
     foreach (var item in contexts)
+      item.CollectContextsFromResources(discoveredCtxs);
+
+    ScanContext[] allCtx = [.. contexts, .. discoveredCtxs];
+
+    foreach (ScanContext item in allCtx)
       scans.Add(ScanAssemblyAsync(item, scanners));
 
     await Task.WhenAll(scans);
     return scans.Select(x => x.GetAwaiter().GetResult());
-  }
-
-  public static async Task<IEnumerable<ScanResult>> ScanAssembliesAsync(IEnumerable<IAssemblyScanner> scanners, params ScanContext[] contexts) =>
-    await ScanAssembliesAsync(contexts, scanners);
-
-  public static ScanResult ScanAssembly(ScanContext ctx, IEnumerable<IAssemblyScanner> scanners)
-  {
-    List<Observation> obs = [];
-
-    foreach (var scanner in scanners)
-      obs.AddRange(scanner.Scan(ctx));
-
-    return new(ctx, obs);
   }
 }
