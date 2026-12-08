@@ -22,7 +22,7 @@ public class TreeProjectWriter(IAssemblyResolver assemblyResolver, DecompilerSet
   /// <param name="assemblyPath">Path to the assembly to decompile</param>
   /// <remarks>This is preferred over the constructor for ease</remarks>
   /// <returns>An instance of TreeProjectWriter</returns>
-  public static TreeProjectWriter CreateFromPath(string assemblyPath, string keyPrefix)
+  public static TreeProjectWriter CreateFromPath(string assemblyPath)
   {
     var resolver = new UniversalAssemblyResolver(
       assemblyPath,
@@ -58,7 +58,7 @@ public class TreeProjectWriter(IAssemblyResolver assemblyResolver, DecompilerSet
     return new(resolver, settings, module);
   }
 
-  public static TreeProjectWriter CreateFromStream(Stream assemblyData, string keyPrefix)
+  public static TreeProjectWriter CreateFromStream(Stream assemblyData)
   {
     var resolver = new UniversalAssemblyResolver(
       string.Empty,
@@ -89,7 +89,7 @@ public class TreeProjectWriter(IAssemblyResolver assemblyResolver, DecompilerSet
     //There is a known issue where using any rootName override
     //will make the cache unhappy, fix will be to make the root
     //override ephemeral within the cache, WIP
-    DecompileProject(Target, string.Empty);
+    DecompileProject(Target, "_vROOT_");
     return FileTree;
   }
 

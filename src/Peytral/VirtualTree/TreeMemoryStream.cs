@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using System.Text;
 
@@ -12,7 +13,7 @@ namespace Peytral.VirtualTree;
 public class TreeMemoryStream(string path, VTree tree) : MemoryStream
 {
 
-  private readonly string Path = path.TrimStart('/');
+  private readonly string Path = path[8..];
   private readonly VTree Tree = tree;
 
 
