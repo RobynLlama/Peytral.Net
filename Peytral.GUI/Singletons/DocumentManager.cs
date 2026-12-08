@@ -23,7 +23,7 @@ public partial class DocumentManager
     try
     {
       Log.LogMessage($"Scanning {ctx.Assembly.Name.Name}");
-      LastScanResults = [await AssemblyInspector.ScanAssemblyAsync(ctx, ScannerManager.CurrentScanners.BuildScanners)];
+      LastScanResults = await AssemblyInspector.ScanAssembliesAsync([ctx], ScannerManager.CurrentScanners.BuildScanners);
     }
     catch (Exception ex)
     {
@@ -79,13 +79,11 @@ public partial class DocumentManager
     {
       var archiveStream = info.OpenRead();
       using var archive = new ZipArchive(archiveStream);
-      int prefixCount = 0;
 
       foreach (var item in archive.Entries)
       {
         if (Path.GetExtension(item.Name).Contains(".dll", StringComparison.OrdinalIgnoreCase))
         {
-          prefixCount++;
           using var itemStream = item.Open();
           var deflated = new MemoryStream();
           itemStream.CopyTo(deflated);
@@ -94,7 +92,7 @@ public partial class DocumentManager
 
           try
           {
-            contexts.Add(new(deflated, item.FullName, new($"{Path.GetFileNameWithoutExtension(item.Name)}~{prefixCount}")));
+            contexts.Add(new(deflated, item.FullName));
           }
           catch (BadImageFormatException)
           {
@@ -140,13 +138,12 @@ public partial class DocumentManager
     //validate files
     List<ScanContext> ctxs = [];
 
-    int prefixes = 0;
     foreach (var file in paths)
       if (Path.GetExtension(file).Equals(".dll", StringComparison.OrdinalIgnoreCase))
       {
         try
         {
-          ctxs.Add(new(file, new($"{Path.GetFileNameWithoutExtension(file)}~{++prefixes}")));
+          ctxs.Add(new(file));
           Log.LogMessage($"Loading {Path.GetFileName(file)}");
         }
         catch (BadImageFormatException)
