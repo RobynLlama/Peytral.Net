@@ -34,7 +34,7 @@ public sealed partial class ScanContext : IDisposable
   public string AssemblyHash => _assemblyHash.Value;
   public FullProjectLineMap ProjectLineMap => _projectLineMap.Value;
 
-  public ScanContext(string location, ScanConfiguration? config = null)
+  public ScanContext(string location)
   {
     var info = new FileInfo(location);
 
@@ -42,7 +42,6 @@ public sealed partial class ScanContext : IDisposable
       throw new FileNotFoundException($"Unable to read {location}");
 
     Assembly = AssemblyDefinition.ReadAssembly(location);
-    Config = config ?? new();
     FullName = location;
     AssemblyModule = new PEFile(FullName, info.OpenRead());
     Length = info.Length;
@@ -51,9 +50,10 @@ public sealed partial class ScanContext : IDisposable
     _lineMap = new(ConstructLineMap);
     _assemblyHash = new(HashAssembly);
     _projectLineMap = new(LazyLoadProjectMap);
+    _resources = new(FindAllResources);
   }
 
-  public ScanContext(Stream assemblyStream, string fullName = "Memory Stream", ScanConfiguration? config = null)
+  public ScanContext(Stream assemblyStream, string fullName = "Memory Stream")
   {
     Length = assemblyStream.Length - assemblyStream.Position;
     BackingStream = new SharedStream();
@@ -62,7 +62,6 @@ public sealed partial class ScanContext : IDisposable
     BackingStream.Position = 0;
     Assembly = AssemblyDefinition.ReadAssembly(BackingStream);
     BackingStream.Position = 0;
-    Config = config ?? new();
     AssemblyModule = new PEFile(fullName, BackingStream,
       streamOptions: System.Reflection.PortableExecutable.PEStreamOptions.PrefetchEntireImage);
     FullName = fullName;
@@ -71,6 +70,7 @@ public sealed partial class ScanContext : IDisposable
     _lineMap = new(ConstructLineMap);
     _assemblyHash = new(HashAssembly);
     _projectLineMap = new(LazyLoadProjectMap);
+    _resources = new(FindAllResources);
   }
 
   private string DecompileFullProject()
@@ -149,7 +149,7 @@ public sealed partial class ScanContext : IDisposable
     return tree;
   }
   private DocumentLineMap ConstructLineMap() => new(FullSourceBlob);
-  private FullProjectLineMap LazyLoadProjectMap() => new(VirtualProject, Config.VTreeRootOverride);
+  private FullProjectLineMap LazyLoadProjectMap() => new(VirtualProject);
   private string HashAssembly()
   {
     string initial = $"{Assembly.FullName}|{Assembly.MainModule.Mvid}|{Length}";
