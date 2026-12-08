@@ -22,11 +22,11 @@ public partial class ResourceViewTab : MarginContainer
   private void NewScan(IEnumerable<ScanResult> results)
   {
 
-    var items = results.SelectMany(x => x.Observations.OfType<ResourceObservation>());
+    var items = results.SelectMany(x => x.Context.Resources);
     ResourcesLabel.Text = $"Total Resources: {items.Count()}";
 
     foreach (var item in items)
-      ResourceList.DisplayObservation(item);
+      ResourceList.DisplayResource(item);
   }
 
   private void ResetTab()

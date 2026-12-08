@@ -1,6 +1,7 @@
 using System.IO;
 using Godot;
 using Peytral.Observations;
+using Peytral.Scanners.Models.Resources;
 
 [GlobalClass]
 public partial class ResourceListBox : VBoxContainer
@@ -10,7 +11,7 @@ public partial class ResourceListBox : VBoxContainer
   [Export]
   public int InitialPoolSize = 50;
 
-  private ResourceObservation CurrentResource;
+  private ResourceDescriptor CurrentResource;
   private ItemPool<ResourceViewPrefab> Pool;
 
   public override void _Ready()
@@ -20,15 +21,15 @@ public partial class ResourceListBox : VBoxContainer
   }
 
   private void FileSelected(string path) =>
-    File.WriteAllBytes(path, CurrentResource.ResourceData);
+    File.WriteAllBytes(path, CurrentResource.RawBytes);
 
-  private void RequestSaveResource(ResourceObservation resource)
+  private void RequestSaveResource(ResourceDescriptor resource)
   {
     CurrentResource = resource;
     DialogManager.RequestSaveFile(
       FileSelected,
       [],
-      Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyDocuments), resource.ResourceName));
+      Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyDocuments), resource.Name));
   }
 
   private ResourceViewPrefab CreatePoolItem()
@@ -41,12 +42,12 @@ public partial class ResourceListBox : VBoxContainer
     return child;
   }
 
-  public void DisplayObservation(ResourceObservation obs)
+  public void DisplayResource(ResourceDescriptor des)
   {
     var child = Pool.Checkout();
     //Move this child to the bottom of the list because its the newest
     MoveChild(child, -1);
-    child.DisplayResource(obs);
+    child.DisplayResource(des);
     child.Visible = true;
   }
 

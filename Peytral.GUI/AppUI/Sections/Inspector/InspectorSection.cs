@@ -82,10 +82,10 @@ public partial class InspectorSection : VBoxContainer
 
       if (ConfigManager.CurrentConfig.ExportIncludesResources)
       {
-        foreach (var item in result.Observations.OfType<ResourceObservation>())
+        foreach (var item in result.Context.Resources)
         {
-          using var writer = zip.CreateEntry(Path.Combine(prefix, "resources", item.ResourceName)).Open();
-          writer.Write(item.ResourceData);
+          using var writer = zip.CreateEntry(Path.Combine(prefix, "resources", item.Name)).Open();
+          writer.Write(item.RawBytes);
         }
       }
 

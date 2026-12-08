@@ -3,6 +3,7 @@ using System.IO;
 using Godot;
 using Peytral.Observations;
 using Peytral.Scanners.Models;
+using Peytral.Scanners.Models.Resources;
 
 [GlobalClass]
 public partial class ResourceViewPrefab : PanelContainer, IPoolItem
@@ -21,7 +22,9 @@ public partial class ResourceViewPrefab : PanelContainer, IPoolItem
   [Export]
   public Label LblAnalysis;
 
-  public Action<ResourceObservation> SaveResourceCallback;
+  private ResourceDescriptor CurrentResource;
+
+  public Action<ResourceDescriptor> SaveResourceCallback;
 
   public override void _Ready()
   {
@@ -31,22 +34,19 @@ public partial class ResourceViewPrefab : PanelContainer, IPoolItem
 
   private async void ScanThisItem()
   {
-    var stream = new MemoryStream(CurrentResource.ResourceData);
-    var context = new ScanContext(stream, CurrentResource.ResourceName);
+    var stream = new MemoryStream(CurrentResource.RawBytes);
+    var context = new ScanContext(stream, CurrentResource.Name);
     await DocumentManager.ScanSingleFile(context);
   }
 
-  private ResourceObservation CurrentResource;
-
-  public void DisplayResource(ResourceObservation resource)
+  public void DisplayResource(ResourceDescriptor resource)
   {
     CurrentResource = resource;
-    LblName.Text = $"Name: {resource.ResourceName}";
-    LblLocation.Text = $"Location: {resource.ResourceLocation}";
-    LblSize.Text = $"Size: {resource.ResourceData.Length:N0} bytes";
-    LblAnalysis.Text = $"Analysis: [{resource.Severity}] {resource.Description}";
+    LblName.Text = $"Name: {resource.Name}";
+    LblLocation.Text = $"Location: {resource.MetaInfo}";
+    LblSize.Text = $"Size: {resource.RawBytes.Length:N0} bytes";
 
-    ScanButton.Visible = resource.ResourceName.EndsWith(".dll", StringComparison.OrdinalIgnoreCase);
+    ScanButton.Visible = resource is AssemblyResource;
   }
 
   public void EnterPool()
