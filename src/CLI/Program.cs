@@ -45,17 +45,18 @@ IAssemblyScanner[] scanners = [
   new ResourceScanner(),
 ];
 
-var results = await AssemblyInspector.ScanAssemblyAsync(ctx, scanners);
-
-Console.WriteLine($"""
-Scanned {results.Context.Assembly.Name.Name} # {ctx.AssemblyHash}
-  Found {results.Observations.Count} observations
-
-""");
-
-foreach (var item in results.Observations)
-  Console.WriteLine(item);
-
-Console.WriteLine("\nProject files: ");
-foreach (var (name, data) in ctx.VirtualProject.GetEnumerable(ctx.Config.VTreeRootOverride))
-  Console.WriteLine($"  {name}, size: {data.Length}");
+var results = await AssemblyInspector.ScanAssembliesAsync([ctx], scanners);
+var disc = 0;
+foreach (var item in results)
+{
+  Console.WriteLine($"Result: {item.Context.FullName} files:");
+  foreach (var thing in item.Context.VirtualProject.GetEnumerable($"{Path.GetFileNameWithoutExtension(item.Context.FullName)}.{disc++}"))
+  {
+    Console.WriteLine($"  {thing.Key}");
+  }
+  Console.WriteLine($"Observations: ");
+  foreach (var obs in item.Observations)
+  {
+    Console.WriteLine(obs);
+  }
+}
