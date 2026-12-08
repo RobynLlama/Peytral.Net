@@ -190,12 +190,13 @@ public partial class SourceCodeEditor : CodeEdit
 
   private void DocumentScanned(IEnumerable<ScanResult> results)
   {
-    var file = results.SelectMany(x => x.Context.VirtualProject.Keys)
-      .FirstOrDefault(x => x.Equals(".csproj", StringComparison.OrdinalIgnoreCase));
+    var sentinel = new KeyValuePair<string, string>("__SENTINEL__", null);
+    var file = results.SelectMany(x => x.Context.VirtualProject.GetEnumerable())
+      .FirstOrDefault(x => x.Key.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase), sentinel);
 
-    if (string.IsNullOrEmpty(file))
+    if (file.Equals(sentinel))
       return;
 
-    ChangeToDocument(file);
+    ChangeToDocument(file.Key);
   }
 }
