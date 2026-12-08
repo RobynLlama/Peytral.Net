@@ -6,9 +6,9 @@ namespace Peytral.Scanners.Mapping;
 
 public class FullProjectLineMap : ConcurrentDictionary<string, DocumentLineMap>
 {
-  public FullProjectLineMap(VTree project, string mountPoint)
+  public FullProjectLineMap(VTree project)
   {
-    foreach (var file in project.GetEnumerable(mountPoint))
+    foreach (var file in project.GetEnumerable())
       base[file.Key] = new(file.Value);
   }
 
