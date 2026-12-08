@@ -17,16 +17,23 @@ public class ResourceScanner : IAssemblyScanner
 
   public string ScannerName { get; set; } = "Resource Scanner";
 
+  public static readonly BinaryRule WindowsPERule = new(
+            [0x4D, 0x5A],
+            "PE Binary",
+            "Windows PE executable or DLL payload.",
+            SeverityLevel.Critical);
+
+  public static readonly BinaryRule ZipRule = new(
+            [0x50, 0x4B, 0x03, 0x04],
+            "ZIP Archive",
+            "Compressed ZIP stream",
+            SeverityLevel.Warning);
+
   public static IEnumerable<BinaryRule> Rules { get; } =
     [
         //Binaries from all major platforms
         //Windows will probably be the only one ever useful but sure
-        new BinaryRule(
-            [0x4D, 0x5A],
-            "PE Binary",
-            "Windows PE executable or DLL payload.",
-            SeverityLevel.Critical
-        ),
+        WindowsPERule,
         new BinaryRule(
             [0x7F, 0x45, 0x4C, 0x46],
             "ELF Binary",
@@ -71,12 +78,7 @@ public class ResourceScanner : IAssemblyScanner
         ),
 
         //Supported as ZipArchive
-        new BinaryRule(
-            [0x50, 0x4B, 0x03, 0x04],
-            "ZIP Archive",
-            "Compressed ZIP stream",
-            SeverityLevel.Warning
-        ),
+        ZipRule,
         //Supported as GZipStream
         new BinaryRule(
             [0x1F, 0x8B],
