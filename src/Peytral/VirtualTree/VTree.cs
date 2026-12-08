@@ -19,10 +19,14 @@ public class VTree
     backingCollection = new ConcurrentDictionary<string, string>(data);
   }
 
-  public IEnumerable<KeyValuePair<string, string>> GetEnumerable(string mountPoint = "/")
+  public IEnumerable<KeyValuePair<string, string>> GetEnumerable(string? mountPoint = null)
   {
-    foreach (var item in backingCollection)
-      yield return new(Path.Combine(mountPoint, item.Key), item.Value);
+    if (string.IsNullOrEmpty(mountPoint))
+      foreach (var item in backingCollection)
+        yield return item;
+    else
+      foreach (var item in backingCollection)
+        yield return new(Path.Combine(mountPoint, item.Key), item.Value);
   }
 
   public string this[string key]
