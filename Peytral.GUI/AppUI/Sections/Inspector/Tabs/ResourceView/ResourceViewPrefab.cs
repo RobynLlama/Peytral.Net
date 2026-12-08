@@ -11,16 +11,12 @@ public partial class ResourceViewPrefab : PanelContainer, IPoolItem
 
   [Export]
   public Button SaveButton;
-  [Export]
-  public Button ScanButton;
   [Export, ExportGroup("Text")]
   public Label LblName;
   [Export]
   public Label LblLocation;
   [Export]
   public Label LblSize;
-  [Export]
-  public Label LblAnalysis;
 
   private ResourceDescriptor CurrentResource;
 
@@ -29,7 +25,6 @@ public partial class ResourceViewPrefab : PanelContainer, IPoolItem
   public override void _Ready()
   {
     SaveButton.Pressed += () => SaveResourceCallback?.Invoke(CurrentResource);
-    ScanButton.Pressed += ScanThisItem;
   }
 
   private async void ScanThisItem()
@@ -43,10 +38,8 @@ public partial class ResourceViewPrefab : PanelContainer, IPoolItem
   {
     CurrentResource = resource;
     LblName.Text = $"Name: {resource.Name}";
-    LblLocation.Text = $"Location: {resource.MetaInfo}";
+    LblLocation.Text = $"Location: {resource.LocationInfo}";
     LblSize.Text = $"Size: {resource.RawBytes.Length:N0} bytes";
-
-    ScanButton.Visible = resource is AssemblyResource;
   }
 
   public void EnterPool()

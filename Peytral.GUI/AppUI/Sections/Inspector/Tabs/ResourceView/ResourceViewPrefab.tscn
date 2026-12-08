@@ -16,11 +16,11 @@ grow_vertical = 2
 theme_override_styles/panel = ExtResource("1_mnj5v")
 script = ExtResource("1_wi3rh")
 SaveButton = NodePath("MainLayout/VBoxContainer/BtnSave")
-ScanButton = NodePath("MainLayout/VBoxContainer/BtnScan")
+ScanButton = NodePath("")
 LblName = NodePath("MainLayout/InfoLayout/NameLabel")
 LblLocation = NodePath("MainLayout/InfoLayout/LocationLabel")
 LblSize = NodePath("MainLayout/InfoLayout/SizeLabel")
-LblAnalysis = NodePath("MainLayout/InfoLayout/AnalysisLabel")
+LblAnalysis = NodePath("")
 
 [node name="MainLayout" type="HBoxContainer" parent="." unique_id=1895925159]
 layout_mode = 2
@@ -39,11 +39,6 @@ icon_alignment = 1
 vertical_icon_alignment = 0
 expand_icon = true
 
-[node name="BtnScan" type="Button" parent="MainLayout/VBoxContainer" unique_id=1127050607]
-visible = false
-layout_mode = 2
-text = "Scan"
-
 [node name="InfoLayout" type="VBoxContainer" parent="MainLayout" unique_id=1913309569]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -60,7 +55,3 @@ text = "Location"
 [node name="SizeLabel" type="Label" parent="MainLayout/InfoLayout" unique_id=1364222558]
 layout_mode = 2
 text = "Resource Size"
-
-[node name="AnalysisLabel" type="Label" parent="MainLayout/InfoLayout" unique_id=1347834104]
-layout_mode = 2
-text = "ResourceAnalysis"
