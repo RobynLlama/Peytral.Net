@@ -1,8 +1,5 @@
-using System;
-using System.Collections.Generic;
 using System.IO;
 using Godot;
-using Peytral.Scanners.Models;
 
 public partial class MainUI : PanelContainer
 {
@@ -17,6 +14,7 @@ public partial class MainUI : PanelContainer
     Inspector.BtnSwitch.Pressed += SwitchToEditor;
     ScanEditor.BtnSwitch.Pressed += SwitchToInspector;
     GetWindow().FilesDropped += HandleFileDrop;
+    Log.LogMessage("Peytral Beta Preview 2 running");
   }
 
   private async void HandleFileDrop(string[] files)
