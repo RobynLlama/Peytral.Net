@@ -16,7 +16,9 @@ public class ZipArchiveResource(string name, byte[] rawBytes) : ResourceContaine
       using var data = new MemoryStream();
       reader.CopyTo(data);
       data.Position = 0;
-      items.Add(FromBytes(Path.GetFileNameWithoutExtension(entry.FullName), data.ToArray()));
+      var next = FromBytes(Path.GetFileNameWithoutExtension(entry.FullName), data.ToArray());
+      next.LocationInfo = $"Zip archive: {Name}";
+      items.Add(next);
     }
 
     return items;

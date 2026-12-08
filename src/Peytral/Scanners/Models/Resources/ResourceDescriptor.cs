@@ -6,7 +6,7 @@ namespace Peytral.Scanners.Models.Resources;
 public class ResourceDescriptor(string name, byte[] rawBytes)
 {
   public readonly string Name = name;
-  public string MetaInfo = string.Empty;
+  public string LocationInfo = string.Empty;
   public readonly byte[] RawBytes = rawBytes;
 
   public static ResourceDescriptor FromMonoResource(Resource resource)

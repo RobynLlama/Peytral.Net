@@ -26,6 +26,7 @@ public partial class ScanContext
     foreach (var item in Assembly.Modules.SelectMany(x => x.Resources))
     {
       var res = ResourceDescriptor.FromMonoResource(item);
+      res.LocationInfo = Assembly.Name.Name;
       resources.Add(res);
       if (res is ResourceContainer cont)
         cont.CollectSubResources(resources);

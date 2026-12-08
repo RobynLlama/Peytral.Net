@@ -18,7 +18,9 @@ public class ResXStreamResource(string name, byte[] rawBytes) : ResourceContaine
       {
         //Todo: Something with the type data
         reader.GetResourceData(name, out var type, out var data);
-        items.Add(FromBytes(name, data));
+        var next = FromBytes(name, data);
+        next.LocationInfo = $"ResX stream: {Name}";
+        items.Add(next);
       }
     }
 
