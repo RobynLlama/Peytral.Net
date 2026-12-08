@@ -18,7 +18,7 @@ var ctx = new ScanContext(assemblyPath);
 var cacheDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Peytral.CLI", "cache");
 
 Console.WriteLine($"Cache directory: {cacheDir}");
-AssemblyInspector.SetCacheOptions(true, cacheDir);
+AssemblyInspector.SetCacheOptions(false, cacheDir);
 
 IAssemblyScanner[] scanners = [
   new SourceTreeScanner()
@@ -42,7 +42,7 @@ IAssemblyScanner[] scanners = [
   {
     PlainTextRules = DemoLists.AssemblyReferencePlainTextRules,
   },
-  new ResourceScanner(),
+  //new ResourceScanner(),
 ];
 
 var results = await AssemblyInspector.ScanAssembliesAsync([ctx], scanners);
