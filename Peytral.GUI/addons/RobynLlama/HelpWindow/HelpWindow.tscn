@@ -1,0 +1,75 @@
+[gd_scene format=3 uid="uid://8ug3ftup635g"]
+
+[ext_resource type="Theme" uid="uid://dh2vqioa8ffxy" path="res://addons/RobynLlama/HelpWindow/HelpWindowTheme.tres" id="1_ae4oa"]
+[ext_resource type="Script" uid="uid://ija2hsdr0i1y" path="res://addons/RobynLlama/HelpWindow/HelpWindow.cs" id="2_1mmob"]
+[ext_resource type="Script" uid="uid://b2e5lskag1chn" path="res://addons/RobynLlama/HelpWindow/HelpItemsTree.cs" id="4_ajaf0"]
+
+[node name="HelpWindow_Outer" type="PanelContainer" unique_id=1288556358 node_paths=PackedStringArray("HelpTree", "LblHelpTitle", "LblContentTitle", "RtfContent")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_ae4oa")
+theme_type_variation = &"HelpWindow_OuterPanel"
+script = ExtResource("2_1mmob")
+PageData = []
+HelpTree = NodePath("VBoxContainer/HelpWindow_Inner/HBoxContainer/HelpItemsTree")
+LblHelpTitle = NodePath("VBoxContainer/HeaderBar/LblHeader")
+LblContentTitle = NodePath("VBoxContainer/HelpWindow_Inner/HBoxContainer/ContentPanel/VBoxContainer/LblTitle")
+RtfContent = NodePath("VBoxContainer/HelpWindow_Inner/HBoxContainer/ContentPanel/VBoxContainer/RtfContent")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1664858675]
+layout_mode = 2
+
+[node name="HeaderBar" type="HBoxContainer" parent="VBoxContainer" unique_id=712793646]
+layout_mode = 2
+
+[node name="LblHeader" type="Label" parent="VBoxContainer/HeaderBar" unique_id=1642777703]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HeaderLarge"
+text = "Help Window Title"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="VBoxContainer" unique_id=2142889]
+layout_mode = 2
+
+[node name="HelpWindow_Inner" type="PanelContainer" parent="VBoxContainer" unique_id=1747563686]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"HelpWindow_InnerPanel"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/HelpWindow_Inner" unique_id=259235376]
+layout_mode = 2
+
+[node name="HelpItemsTree" type="Tree" parent="VBoxContainer/HelpWindow_Inner/HBoxContainer" unique_id=1444147912]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/icon_max_width = 24
+hide_root = true
+script = ExtResource("4_ajaf0")
+metadata/_custom_type_script = "uid://b2e5lskag1chn"
+
+[node name="ContentPanel" type="PanelContainer" parent="VBoxContainer/HelpWindow_Inner/HBoxContainer" unique_id=289002513]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+theme_type_variation = &"HelpWindow_ContentPanel"
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/HelpWindow_Inner/HBoxContainer/ContentPanel" unique_id=2096780959]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LblTitle" type="Label" parent="VBoxContainer/HelpWindow_Inner/HBoxContainer/ContentPanel/VBoxContainer" unique_id=935060837]
+layout_mode = 2
+theme_type_variation = &"HeaderMedium"
+text = "Content Title"
+horizontal_alignment = 1
+
+[node name="RtfContent" type="RichTextLabel" parent="VBoxContainer/HelpWindow_Inner/HBoxContainer/ContentPanel/VBoxContainer" unique_id=1843728285]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+bbcode_enabled = true
+text = "content"
