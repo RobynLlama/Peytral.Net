@@ -27,13 +27,6 @@ public partial class ResourceViewPrefab : PanelContainer, IPoolItem
     SaveButton.Pressed += () => SaveResourceCallback?.Invoke(CurrentResource);
   }
 
-  private async void ScanThisItem()
-  {
-    var stream = new MemoryStream(CurrentResource.RawBytes);
-    var context = new ScanContext(stream, CurrentResource.Name);
-    await DocumentManager.ScanSingleFile(context);
-  }
-
   public void DisplayResource(ResourceDescriptor resource)
   {
     CurrentResource = resource;
