@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using Peytral.Observations;
 using Peytral.Scanners.Models;
 using Peytral.Scanners.Rules;
@@ -21,7 +22,7 @@ public class SourceTreeScanner : IAssemblyScanner
     PlainTextRules = plainRules;
   }
 
-  public IReadOnlyCollection<Observation> Scan(ScanContext context)
+  public IReadOnlyCollection<Observation> Scan(ScanContext context, CancellationToken token)
   {
     List<Observation> obs = [];
 
@@ -32,11 +33,18 @@ public class SourceTreeScanner : IAssemblyScanner
 
       foreach (var rule in PlainTextRules)
         foreach (var match in Utilities.FindAllOffsets(item.Value, rule.Pattern, StringComparison.OrdinalIgnoreCase))
+        {
+          token.ThrowIfCancellationRequested();
           obs.Add(new SourceFileObservation(ScannerName, rule.Severity, rule.Summary, rule.Description, item.Key, map.GetLineIndex(match)));
+        }
 
       foreach (var rule in RegexRules)
         foreach (var match in rule.CompiledRegex.EnumerateMatches(item.Value))
+        {
+          token.ThrowIfCancellationRequested();
           obs.Add(new SourceFileObservation(ScannerName, rule.Severity, rule.Summary, rule.Description, item.Key, map.GetLineIndex(match.Index)));
+        }
+
     }
 
     return obs;

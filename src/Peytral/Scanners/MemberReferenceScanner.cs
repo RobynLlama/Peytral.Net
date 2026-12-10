@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using Peytral.Extensions;
 using Peytral.Observations;
 using Peytral.Scanners.Models;
@@ -17,7 +18,7 @@ public class MemberReferenceScanner : SimpleScannerBase
     ScannerName = "Member Reference Scanner";
   }
 
-  public override IReadOnlyCollection<Observation> Scan(ScanContext context)
+  public override IReadOnlyCollection<Observation> Scan(ScanContext context, CancellationToken token)
   {
     var data = context.Assembly.Modules
       .SelectMany(module => module.GetMemberReferences());
@@ -27,9 +28,10 @@ public class MemberReferenceScanner : SimpleScannerBase
 
     foreach (var item in data)
     {
+      token.ThrowIfCancellationRequested();
       var name = item.ShortSignature();
-      RunPlainTextMatches(obs, PlainTextRules, name, location);
-      RunRegexMatches(obs, RegexRules, name, location);
+      RunPlainTextMatches(obs, PlainTextRules, name, location, token);
+      RunRegexMatches(obs, RegexRules, name, location, token);
     }
 
     return obs;

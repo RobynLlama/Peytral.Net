@@ -5,6 +5,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Resources;
+using System.Threading;
 using Mono.Cecil;
 using Peytral.Observations;
 using Peytral.Scanners.Models;
@@ -111,7 +112,7 @@ public class ResourceScanner : IAssemblyScanner
         )
     ];
 
-  public IReadOnlyCollection<Observation> Scan(ScanContext context)
+  public IReadOnlyCollection<Observation> Scan(ScanContext context, CancellationToken token)
   {
     List<Observation> obs = [];
     var location = context.Assembly.Name.Name;
@@ -120,6 +121,8 @@ public class ResourceScanner : IAssemblyScanner
     {
       foreach (var pattern in Rules)
       {
+        token.ThrowIfCancellationRequested();
+
         if (pattern.MatchesSequence(item.RawBytes))
           obs.Add(new ResourceObservation(
             ScannerName, pattern.Severity,

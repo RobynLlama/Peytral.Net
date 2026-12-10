@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using Peytral.Observations;
 using Peytral.Scanners.Models;
 using Peytral.Scanners.Rules;
@@ -17,7 +18,7 @@ public class AssemblyReferencesScanner : SimpleScannerBase
     ScannerName = "Assembly Reference Scanner";
   }
 
-  public override IReadOnlyCollection<Observation> Scan(ScanContext context)
+  public override IReadOnlyCollection<Observation> Scan(ScanContext context, CancellationToken token)
   {
     //turns out every member ref is also recorded in a
     //typedef so this is safe and faster
@@ -34,8 +35,9 @@ public class AssemblyReferencesScanner : SimpleScannerBase
 
     foreach (var item in data)
     {
-      RunPlainTextMatches(obs, PlainTextRules, item, location);
-      RunRegexMatches(obs, RegexRules, item, location);
+      token.ThrowIfCancellationRequested();
+      RunPlainTextMatches(obs, PlainTextRules, item, location, token);
+      RunRegexMatches(obs, RegexRules, item, location, token);
     }
 
     return obs;

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using Mono.Cecil;
 using Mono.Cecil.Rocks;
 using Peytral.Observations;
@@ -18,7 +19,7 @@ public class PInvokeScanner : SimpleScannerBase
     ScannerName = "P/Invoke Scanner";
   }
 
-  public override IReadOnlyCollection<Observation> Scan(ScanContext context)
+  public override IReadOnlyCollection<Observation> Scan(ScanContext context, CancellationToken token)
   {
     bool genericWarning = false;
     var data = context.Assembly.Modules
@@ -31,6 +32,8 @@ public class PInvokeScanner : SimpleScannerBase
 
     foreach (var item in data)
     {
+      token.ThrowIfCancellationRequested();
+
       if (!genericWarning)
       {
         genericWarning = true;
@@ -39,8 +42,8 @@ public class PInvokeScanner : SimpleScannerBase
 
       string key = $"{item.PInvokeInfo.Module.Name}::{item.PInvokeInfo.EntryPoint}";
 
-      RunPlainTextMatches(obs, PlainTextRules, key, location);
-      RunRegexMatches(obs, RegexRules, key, location);
+      RunPlainTextMatches(obs, PlainTextRules, key, location, token);
+      RunRegexMatches(obs, RegexRules, key, location, token);
     }
 
     return obs;
