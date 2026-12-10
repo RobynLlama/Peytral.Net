@@ -7,13 +7,14 @@
 [sub_resource type="LabelSettings" id="LabelSettings_pw20b"]
 font_size = 48
 
-[node name="WorkingPanel" type="PanelContainer" unique_id=2093562387]
+[node name="WorkingPanel" type="PanelContainer" unique_id=2093562387 node_paths=PackedStringArray("CancelButton")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_4j1vx")
+CancelButton = NodePath("Layout/VBoxContainer/Button")
 metadata/_custom_type_script = "uid://cyn854yf1f4do"
 
 [node name="Layout" type="CenterContainer" parent="." unique_id=621770042]
@@ -38,3 +39,9 @@ text = "Working! Please Wait"
 label_settings = SubResource("LabelSettings_pw20b")
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Button" type="Button" parent="Layout/VBoxContainer" unique_id=1326124166]
+custom_minimum_size = Vector2(128, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Cancel"

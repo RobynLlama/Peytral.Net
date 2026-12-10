@@ -1,22 +1,50 @@
 using System;
+using System.Collections.Generic;
+using System.Threading;
 using Godot;
 
 [GlobalClass]
 public partial class WorkingPanel : PanelContainer
 {
+  [Export]
+  public Button CancelButton;
   public static WorkingPanel Instance { get; private set; }
   private int WorkingLocks = 0;
   private static readonly object counterLock = new();
+  private readonly List<CancellationTokenSource> BusyTasks = [];
 
   public override void _Ready()
   {
     Instance = this;
+    CancelButton.Pressed += CancelAllBusyTasks;
+  }
+
+  private void CancelAllBusyTasks()
+  {
+    GD.Print("Cancelling all tasks");
+    foreach (var task in BusyTasks)
+      if (!task.IsCancellationRequested)
+        task.Cancel();
+
+    BusyTasks.Clear();
   }
 
   private void HandleVisibility()
   {
     lock (counterLock)
+    {
       Visible = WorkingLocks > 0;
+      CancelButton.Visible = BusyTasks.Count > 0;
+
+      if (WorkingLocks == 0)
+        BusyTasks.Clear();
+    }
+  }
+
+  public BusyLock GetBusyLock(CancellationTokenSource source)
+  {
+    BusyTasks.Add(source);
+    return GetBusyLock();
   }
 
   public BusyLock GetBusyLock()
