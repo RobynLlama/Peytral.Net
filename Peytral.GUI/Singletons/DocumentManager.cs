@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
+using ICSharpCode.Decompiler.Util;
 using Peytral;
 using Peytral.Scanners.Models;
 
@@ -19,15 +21,26 @@ public partial class DocumentManager
   public static async Task ScanSingleFile(ScanContext ctx)
   {
     CloseDocument();
+    using var src = new CancellationTokenSource();
+    using var busy = WorkingPanel.Instance.GetBusyLock(src);
 
     try
     {
       Log.LogMessage($"Scanning {ctx.Assembly.Name.Name}");
-      LastScanResults = await AssemblyInspector.ScanAssembliesAsync([ctx], ScannerManager.CurrentScanners.BuildScanners);
+      LastScanResults =
+      await Task.Run(() =>
+        AssemblyInspector.ScanAssemblies([ctx], ScannerManager.CurrentScanners.BuildScanners, src.Token), src.Token);
+    }
+    catch (OperationCanceledException)
+    {
+      Log.LogMessage("The scan was cancelled");
+      LastScanResults = null;
+      return;
     }
     catch (Exception ex)
     {
       Log.LogError(ex.ToString());
+      LastScanResults = null;
       return;
     }
 
@@ -121,13 +134,25 @@ public partial class DocumentManager
   public static async Task ScanMany(IEnumerable<ScanContext> contexts)
   {
     CloseDocument();
+    using var src = new CancellationTokenSource();
+    using var busy = WorkingPanel.Instance.GetBusyLock(src);
+
     try
     {
-      LastScanResults = await AssemblyInspector.ScanAssembliesAsync(contexts, ScannerManager.CurrentScanners.BuildScanners);
+      LastScanResults =
+      await Task.Run(() =>
+        AssemblyInspector.ScanAssemblies(contexts, ScannerManager.CurrentScanners.BuildScanners, src.Token), src.Token);
+    }
+    catch (OperationCanceledException)
+    {
+      Log.LogMessage("The scan was cancelled");
+      LastScanResults = null;
+      return;
     }
     catch (Exception ex)
     {
       Log.LogError(ex.ToString());
+      LastScanResults = null;
       return;
     }
     OnScanCompleted?.Invoke(LastScanResults);
