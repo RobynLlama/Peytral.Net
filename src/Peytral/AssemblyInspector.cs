@@ -44,41 +44,41 @@ public static class AssemblyInspector
       CacheEnabled = false;
     }
   }
-  private static async Task<ScanResult> ScanAssemblyAsync(ScanContext ctx, IEnumerable<IAssemblyScanner> scanners, CancellationToken cancellationToken = default)
+  private static ScanResult ScanAssembly(ScanContext ctx, IEnumerable<IAssemblyScanner> scanners, CancellationToken token = default)
   {
-    //Create tasks
-    Task<IReadOnlyCollection<Observation>>[] tasks = scanners
-      .Select(scanner => Task.Run(() =>
-        {
-          cancellationToken.ThrowIfCancellationRequested();
-          var results = scanner.Scan(ctx);
+    List<Observation> observations = [];
 
-          return results;
-        }, cancellationToken)).ToArray();
-    //Ignore the range selector hint above for readability
+    foreach (var scanner in scanners)
+    {
+      token.ThrowIfCancellationRequested();
+      observations.AddRange(scanner.Scan(ctx, token));
+    }
 
-    //results
-    IReadOnlyList<Observation> observations = [.. (await Task.WhenAll(tasks)).SelectMany(obs => obs)];
-
-    ScanResult results = new(ctx, observations);
-
-    return results;
+    return new ScanResult(ctx, observations);
   }
 
-  public static async Task<IEnumerable<ScanResult>> ScanAssembliesAsync(IEnumerable<ScanContext> contexts, IEnumerable<IAssemblyScanner> scanners)
+  public static IEnumerable<ScanResult> ScanAssemblies(IEnumerable<ScanContext> contexts, IEnumerable<IAssemblyScanner> scanners, CancellationToken token = default)
   {
-    List<Task<ScanResult>> scans = [];
-    List<ScanContext> discoveredCtxs = [];
+    List<ScanResult> results = [];
+    List<ScanContext> allCtxs = [.. contexts];
 
+    //discover resources that also need scanning
     foreach (var item in contexts)
-      item.CollectContextsFromResources(discoveredCtxs);
+    {
+      token.ThrowIfCancellationRequested();
+      allCtxs.AddRange(item.CollectContextsFromResources(token));
+    }
 
-    ScanContext[] allCtx = [.. contexts, .. discoveredCtxs];
+    //enumerating an IEnumerable is not thread-safe
+    //so make it a concrete array here
+    IAssemblyScanner[] scannerList = [.. scanners];
 
-    foreach (ScanContext item in allCtx)
-      scans.Add(ScanAssemblyAsync(item, scanners));
-
-    await Task.WhenAll(scans);
-    return scans.Select(x => x.GetAwaiter().GetResult());
+    //use parallel processing here for CPU bound work
+    //async was a mistake woops
+    return allCtxs
+      .AsParallel()
+      .WithCancellation(token)
+      .Select(ctx => ScanAssembly(ctx, scannerList, token))
+      .ToArray();
   }
 }

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Peytral.Scanners.Models.Resources;
 
 namespace Peytral.Scanners.Models;
@@ -9,16 +11,22 @@ public partial class ScanContext
 {
   private readonly Lazy<ResourceDescriptor[]> _resources;
   public ResourceDescriptor[] Resources => _resources.Value;
-  public void CollectContextsFromResources(ICollection<ScanContext> ctxs)
+  public ICollection<ScanContext> CollectContextsFromResources(CancellationToken token = default)
   {
+    List<ScanContext> ctxs = [];
+
     foreach (var item in Resources)
     {
+      token.ThrowIfCancellationRequested();
+
       if (item is AssemblyResource asm && asm.CreateContextForAssembly() is ScanContext ctx)
       {
         ctxs.Add(ctx);
-        ctx.CollectContextsFromResources(ctxs);
+        ctxs.AddRange(ctx.CollectContextsFromResources(token));
       }
     }
+
+    return ctxs;
   }
   private ResourceDescriptor[] FindAllResources()
   {
