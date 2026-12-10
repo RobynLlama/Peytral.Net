@@ -45,7 +45,7 @@ IAssemblyScanner[] scanners = [
   new ResourceScanner(),
 ];
 
-var results = await AssemblyInspector.ScanAssembliesAsync([ctx], scanners);
+var results = AssemblyInspector.ScanAssemblies([ctx], scanners);
 var disc = 0;
 foreach (var item in results)
 {
