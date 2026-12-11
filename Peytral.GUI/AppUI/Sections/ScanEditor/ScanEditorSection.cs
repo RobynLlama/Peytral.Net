@@ -10,8 +10,6 @@ public partial class ScanEditorSection : VBoxContainer
   [Export]
   public OptionButton ScannerTypeDropdown;
   [Export]
-  public HelpWindow HelpDialog;
-  [Export]
   public LineEdit ScannerName;
   [Export]
   public LineEdit ScannerDesc;
@@ -117,8 +115,7 @@ public partial class ScanEditorSection : VBoxContainer
     if (!ScannerManager.TryGetScannerData(ScannerTypeDropdown.GetItemMetadata(ScannerTypeDropdown.Selected).AsString(), out var data) && !data.AcceptsInput)
       return;
 
-    HelpDialog.TextArea.Text = data.HelpText;
-    HelpDialog.PopupCentered();
+    HelpDialog.Instance.ShowPage(data.HelpID);
   }
 
   private void ChangeScannerType(long index)
