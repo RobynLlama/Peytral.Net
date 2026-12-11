@@ -250,7 +250,7 @@ size_flags_horizontal = 3
 
 [node name="Title" type="Label" parent="PanelContainer/MainSpace/ScannerMargins/ScanWorkspace" unique_id=1006366196]
 layout_mode = 2
-text = "Scan Setup"
+text = "Active Scanner Set"
 label_settings = SubResource("LabelSettings_5cs5r")
 horizontal_alignment = 1
 
@@ -287,7 +287,7 @@ theme_override_constants/margin_bottom = 4
 [node name="BtnAddScanner" type="Button" parent="PanelContainer/MainSpace/ScannerMargins/ScanWorkspace/ScrollContainer/PanelContainer/CurrentScannerLayout/FloatingButtons" unique_id=797435876]
 layout_mode = 2
 size_flags_horizontal = 6
-text = "[ Add Scanner ]"
+text = "Add Scanner(s)"
 
 [node name="BottomButtons" type="HBoxContainer" parent="PanelContainer/MainSpace/ScannerMargins/ScanWorkspace" unique_id=1261528687]
 custom_minimum_size = Vector2(0, 32)
