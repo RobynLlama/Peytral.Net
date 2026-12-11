@@ -7,7 +7,6 @@
 [ext_resource type="PackedScene" uid="uid://bkewrytjb3lvt" path="res://AppUI/Sections/ScanEditor/ScanElementPrefab.tscn" id="3_doxfh"]
 [ext_resource type="Script" uid="uid://v68y2a7u72w" path="res://AppUI/Sections/ScanEditor/CurrentScannerLayout.cs" id="5_rwwas"]
 [ext_resource type="PackedScene" uid="uid://ba3gnfu6t1v6h" path="res://AppUI/Sections/ScanEditor/ScannerPrefab.tscn" id="6_s7g3d"]
-[ext_resource type="PackedScene" uid="uid://djrcdm2x7ayg8" path="res://AppUI/Sections/ScanEditor/HelpWindow.tscn" id="8_up0iv"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_5cs5r"]
 font_size = 24
@@ -17,7 +16,7 @@ font_size = 24
 [sub_resource type="LabelSettings" id="LabelSettings_wh3nj"]
 font_size = 20
 
-[node name="ScanEditor" type="VBoxContainer" unique_id=270031207 node_paths=PackedStringArray("ElementList", "ScannerTypeDropdown", "HelpDialog", "ScannerName", "ScannerDesc", "BtnSwitch", "BtnNewPlain", "BtnNewRegex", "BtnSave", "BtnClear", "BtnLoad", "BtnHelp")]
+[node name="ScanEditor" type="VBoxContainer" unique_id=270031207 node_paths=PackedStringArray("ElementList", "ScannerTypeDropdown", "ScannerName", "ScannerDesc", "BtnSwitch", "BtnNewPlain", "BtnNewRegex", "BtnSave", "BtnClear", "BtnLoad", "BtnHelp")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -26,7 +25,6 @@ grow_vertical = 2
 script = ExtResource("1_xpt2h")
 ElementList = NodePath("PanelContainer/MainSpace/EditorMargins/ScannerWorkspace/ScrollContainer/Panel/ScannerElementList")
 ScannerTypeDropdown = NodePath("PanelContainer/MainSpace/EditorMargins/ScannerWorkspace/ScannerMetaFolder/MarginContainer/VBoxContainer/TypeContainer/OptionButton")
-HelpDialog = NodePath("HelpWindow")
 ScannerName = NodePath("PanelContainer/MainSpace/EditorMargins/ScannerWorkspace/ScannerMetaFolder/MarginContainer/VBoxContainer/NameContainer/NameInput")
 ScannerDesc = NodePath("PanelContainer/MainSpace/EditorMargins/ScannerWorkspace/ScannerMetaFolder/MarginContainer/VBoxContainer/DescContainer/DescInput")
 BtnSwitch = NodePath("EditorQuickbarPanel/QuickbarLayout/BtnSwitch")
@@ -324,5 +322,3 @@ size_flags_horizontal = 3
 size_flags_vertical = 4
 tooltip_text = "Sets the current list of scanners to be used by the scan action in the inspector panel"
 text = "Apply"
-
-[node name="HelpWindow" parent="." unique_id=5815288 instance=ExtResource("8_up0iv")]
