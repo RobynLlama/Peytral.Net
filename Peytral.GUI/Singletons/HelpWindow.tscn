@@ -16,6 +16,82 @@ PageContent = "Welcome to the Peytral help pages.
 Use the navigation tree on the left to select a topic to read."
 metadata/_custom_type_script = "uid://cmu0n0fdpemj2"
 
+[sub_resource type="Resource" id="Resource_nx3jf"]
+script = ExtResource("2_s76qd")
+PageIdentifier = "InspectorPanel"
+FriendlyName = "Inspector Panel"
+PageTitle = "Inspector Panel Guide"
+PageContent = "Note: Before performing any scans, be sure you've replaced Peytral's default SourceTreeScanner or removed it. The default scanner contains detections for various using statements that will trigger dozens if not hundreds of times per assembly, slowing down scans and creating highlights for every document in the source view!
+
+[center]Inspector Quick Actions Bar[left]
+At the top of the inspector you will find the quick actions bar. From left to right the buttons are as follows:
+
+New Scan: Open a single DLL or ZIP file for immediate scanning with Peytral's currently loaded scanner set
+
+Export Scan: Exports the current scan results to a ZIP file. This will export all information you have selected for export in the config window, possibly including the source tree, observations and project resources. Note that observations are currenty dumped to one large text file for fast browsing and cannot be deserialized to view again later in Peytral. If a serial format feature has enough demand from users it may be considered for the future!
+
+Close: Closes out the current scan without confirmation. Be sure you're completely done with the current scan before closing it.
+
+Config: Opens the configuration window to set global Peytral settings, reset the cache or set the default scanner pack.
+
+Help: Show this helpful window
+
+[center]General Use Tips[left]
+In addition to using the New Scan button, you may also drag and drop a single ZIP file or any number of DLL files onto the Peytral window to scan them immediately
+
+The Source View tab will add a discriminator to the top level project folder of all decompiled projects within a single scan, this is to avoid the case of multiple assemblies exposing the same name or namespaces and overwriting each other's project files when decompiled to the same base directory for display. For example: MyCoolAssembly/Properties/Assembly.cs may becomes MyCoolAssembly.0/Properties/Assembly.cs. Note that these discriminators are ephemeral and will be recreated when exporting the project so the display in the Source View may not exactly match the ZIP output when exporting. Discriminators are positional based so the first exported item will be <Name>.0 and the second will be <Name>.1 and so on like that.
+
+[center]Resource Discovery during Scans[left]
+Peytral will discover resources inside assemblies and then attempt to descend into and discover resources inside those resources. For example, an assembly named MyCoolAssembly that contains a zip file in its manifest called SneakyZip.zip that itself contains another assembly called MySneakyAssembly will be found and automatically added to the scan in progress.
+
+Due to this automatic discovery, the \"Scan Now\" button has been removed from resources as it is now redundant. If Peytral failed to find and scan an assembly resource (and it will!) then you should manually extract or save it then drag it into the window to scan manually.
+
+Peytral currently supports discovering resources in the following file or stream types:
+[ul]Zip files[/ul]
+[ul]Unmodified Assembly DLLs[/ul]
+[ul]Compressed Costura DLLs[/ul]
+
+More will be added in the future as reports are made with example resource types."
+metadata/_custom_type_script = "uid://cmu0n0fdpemj2"
+
+[sub_resource type="Resource" id="Resource_euhd5"]
+script = ExtResource("2_s76qd")
+PageIdentifier = "Scanner Editor/ScanEditor"
+FriendlyName = "Scan Editor"
+PageTitle = "Scanner Editor Basics"
+PageContent = "On the left you'll find the Scanner Editor, this is where you create new or edit existing Scanners. Scanners are collections of Regex or Plain Text rules that run on a given set of information from the scanned assembly. What information is included in the set is determined by the scanner's Type which you can select in the dropdown menu with the same label under Scanner Meta.
+
+[center]Summary of Scanner Meta Fields[left]
+Name: This will show up in the Active Scanner Set in large font, it should broadly describe what the rules collected in this scanner are designed to detect, e.g. \"Common AI Mistakes\" would be a good, brief and descriptive name for a scanner that uses rules to highlight mistakes LLMs often make.
+
+Description: This will show up in smaller text below the scanner name and can expand on what the scanner is designed to do. For our previous example a description of \"Highlights common LLM bad practices\" would be a good description. This helps you and anyone you share the scanner/set with remember what this scanner does.
+
+Type: This value determines what information is available to the pattern matching rules. For more about the type and format of this data per scanner click the blue ? button next to the type dropdown while the type you want to learn about is selected.
+
+[center]Scanner Items and other buttons[left]
+At the bottom of this editor you will find buttons for New PlainText and Regex rules which are self-explanatory as well as Save, Load and Clear.
+
+Note that a scanner must be saved before it can be loaded into a scanner set and that when loaded into a scanner set a scanner loses its connection to the editor window so your changes to the scanner must be saved then loaded into the scanner set again.
+
+There are plans to make reduce editing friction and improve editor features in the future but this is the current workflow, sorry for the inconvienence!"
+metadata/_custom_type_script = "uid://cmu0n0fdpemj2"
+
+[sub_resource type="Resource" id="Resource_ahmep"]
+script = ExtResource("2_s76qd")
+PageIdentifier = "Scanner Editor/ActiveSet"
+FriendlyName = "Active Set"
+PageTitle = "The Active Set Panel"
+PageContent = "On the right side of the Scanner View you will see the Active Scanner Set. By default this shows all the scanners your current session will use when evaluating assemblies. The red X button on the right of each entry can be used to remove it from use.
+
+Click on the Add Scanner(s) button at the bottom of the list of scanners to load one or more saved scanner into the active list. Note that you may select more than one item in this file dialog to add multiple at once. While there is, at present, no way to reorder scanners, no scanner is positionally relevant, either. Please tolerate your scanners being in arbitrary order for now, sorry!
+
+[center]The Bottom Button Row[left]
+In the bottom button row you will find buttons for saving and loading entire packs of scanners. Like with the Add Scanner(s) button, the Add Pack(s) button may be used to add multiple complete packs of scanners to the active list. The Reload Current button will reset the Active Scanners list to reflect what scanners were most recently applied using the Apply button. This is in case you make a mistake while loading in scanners and wish to reset. Finally, the Apply button will apply the Active Set for use in every subsequent scan. If you are happy with this set and wish to use it by default then return to the Inspector Panel and open the configuration window and select your desired Scanner Pack as your default pack.
+
+[center]Notice on Saving and Loading Scanners[left]
+Please note: Once a scanner is saved to disk by the editor and then loaded into the active set it is not linked to the editor window on the left. You must save your changes to disk then load them again and remove the original copy of the scanner (as it it possible to include multiple of a single scanner). Scan Editor friction is on the list to be addressed in a future update, please accept Robyn's somewhat sincere apologies for the number of buttons you must press to change a scanner."
+metadata/_custom_type_script = "uid://cmu0n0fdpemj2"
+
 [sub_resource type="Resource" id="Resource_4r2kd"]
 script = ExtResource("2_s76qd")
 PageIdentifier = "Scanner Editor/Scanners/SourceTreeScanner"
@@ -135,6 +211,6 @@ InnerWindow = NodePath("HelpWindow_Outer")
 size_flags_horizontal = 3
 size_flags_vertical = 3
 HelpWindowTitle = "Peytral Help"
-PageData = [SubResource("Resource_66igx"), SubResource("Resource_4r2kd"), SubResource("Resource_awu74"), SubResource("Resource_jkw7s"), SubResource("Resource_uyi02"), SubResource("Resource_e2jlp")]
+PageData = [SubResource("Resource_66igx"), SubResource("Resource_nx3jf"), SubResource("Resource_euhd5"), SubResource("Resource_ahmep"), SubResource("Resource_4r2kd"), SubResource("Resource_awu74"), SubResource("Resource_jkw7s"), SubResource("Resource_uyi02"), SubResource("Resource_e2jlp")]
 FolderIcon = ExtResource("2_m0p7n")
 TopicIcon = ExtResource("3_s76qd")
