@@ -19,6 +19,7 @@ config/icon="uid://dj7xsk33q74ua"
 [autoload]
 
 DialogManager="uid://bqq8mnjnx72vl"
+HelpDialog="uid://c34nrm5t6ccps"
 
 [display]
 

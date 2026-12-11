@@ -67,6 +67,9 @@ theme_type_variation = &"HeaderMedium"
 text = "Content Title"
 horizontal_alignment = 1
 
+[node name="HSeparator" type="HSeparator" parent="VBoxContainer/HelpWindow_Inner/HBoxContainer/ContentPanel/VBoxContainer" unique_id=2120997022]
+layout_mode = 2
+
 [node name="RtfContent" type="RichTextLabel" parent="VBoxContainer/HelpWindow_Inner/HBoxContainer/ContentPanel/VBoxContainer" unique_id=1843728285]
 layout_mode = 2
 size_flags_horizontal = 3

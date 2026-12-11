@@ -1,0 +1,140 @@
+[gd_scene format=3 uid="uid://c34nrm5t6ccps"]
+
+[ext_resource type="PackedScene" uid="uid://8ug3ftup635g" path="res://addons/RobynLlama/HelpWindow/HelpWindow.tscn" id="1_2jwyo"]
+[ext_resource type="Script" uid="uid://c7nr3nexyr71d" path="res://Singletons/HelpDialog.cs" id="1_66igx"]
+[ext_resource type="Texture2D" uid="uid://cummaeuunq6r8" path="res://AppUI/Sections/Inspector/Tabs/SourceView/Folder.png" id="2_m0p7n"]
+[ext_resource type="Script" uid="uid://cmu0n0fdpemj2" path="res://addons/RobynLlama/HelpWindow/HelpPageData.cs" id="2_s76qd"]
+[ext_resource type="Texture2D" uid="uid://b4oo6iegjt4jo" path="res://AppUI/Sections/ScanEditor/Help.png" id="3_s76qd"]
+
+[sub_resource type="Resource" id="Resource_66igx"]
+script = ExtResource("2_s76qd")
+PageIdentifier = "home"
+FriendlyName = "Welcome Page"
+PageTitle = "Welcome Page"
+PageContent = "Welcome to the Peytral help pages.
+
+Use the navigation tree on the left to select a topic to read."
+metadata/_custom_type_script = "uid://cmu0n0fdpemj2"
+
+[sub_resource type="Resource" id="Resource_4r2kd"]
+script = ExtResource("2_s76qd")
+PageIdentifier = "Scanner Editor/Scanners/SourceTreeScanner"
+FriendlyName = "Source Tree Scanner"
+PageTitle = "Source Tree Scanner Properties"
+PageContent = "Decompiles the assembly in memory and scans the raw C# source text file by file for plaintext or regex matches.
+
+Examples:
+[ul]Awake() (plaintext)[/ul]
+[ul](?i)(password|secret|apikey)\\s*= (regex)[/ul]
+
+Use cases:
+[ul]Brute-force text searches across all decompiled files[/ul]
+[ul]Highlighting results in the code editor view[/ul]
+[ul]Catching strings, variable names or known source patterns[/ul]
+
+Drawbacks:
+[ul]No semantic awareness at all, just plain matching[/ul]
+[ul]Slower and noisier than other scanners[/ul]"
+metadata/_custom_type_script = "uid://cmu0n0fdpemj2"
+
+[sub_resource type="Resource" id="Resource_awu74"]
+script = ExtResource("2_s76qd")
+PageIdentifier = "Scanner Editor/Scanners/PInvokeScanner"
+FriendlyName = "P/Invoke Scanner"
+PageTitle = "P/Invoke Scanner Properties"
+PageContent = "Matches external native P/Invoke calls formatted as \"dllname::EntryPoint\" (e.g., \"kernel32.dll::VirtualAlloc\").
+
+Examples:
+[ul]kernel32.dll::VirtualAlloc (plaintext)[/ul]
+[ul](kernel32|ntdll)(\\.dll)?::WriteProcessMemory (regex)[/ul]
+[ul]user32\\.dll::SetWindowsHookEx (regex)[/ul]
+
+Use cases:
+[ul]Flagging high-risk native Win32 API calls (memory injection, hooking, unmanaged execution)[/ul]
+[ul]Building heuristic signals alongside other behavioral rules[/ul]
+
+Drawbacks:
+[ul]High false-positive rate; developers often use native calls for legitimate tasks even when managed alternatives exist[/ul]
+[ul]Best used as a weighted heuristic indicator rather than a standalone blocker[/ul]"
+metadata/_custom_type_script = "uid://cmu0n0fdpemj2"
+
+[sub_resource type="Resource" id="Resource_jkw7s"]
+script = ExtResource("2_s76qd")
+PageIdentifier = "Scanner Editor/Scanners/AssemblyRefScanner"
+FriendlyName = "Assembly Reference Scanner"
+PageTitle = "Assembly Reference Scanner Properties"
+PageContent = "Matches top-level assembly and namespace names formatted like using directives (e.g., \"System.Text.Json\").
+
+Examples:
+[ul]System.Security.Cryptography (plaintext)[/ul]
+[ul]^Newtonsoft\\.Json$ (exact regex)[/ul]
+
+Use cases:
+[ul]Blacklisting entire namespaces or banned libraries[/ul]
+[ul]Fast, high-level dependency audits[/ul]
+
+Drawbacks:
+[ul]Very broad; flags the whole reference, not specific usage[/ul]
+[ul]For targeting specific classes or methods, use MemberReferences instead.[/ul]"
+metadata/_custom_type_script = "uid://cmu0n0fdpemj2"
+
+[sub_resource type="Resource" id="Resource_uyi02"]
+script = ExtResource("2_s76qd")
+PageIdentifier = "Scanner Editor/Scanners/MemberRefScanner"
+FriendlyName = "Member References Scanner"
+PageTitle = "Member References Scanner Properties"
+PageContent = "Matches specific types, methods, fields, and constructors using fully qualified names without assembly info (e.g., \"Namespace.Type::Method\").
+
+Examples:
+[ul]System.Diagnostics.Process::Start (plaintext)[/ul]
+[ul]System\\.Reflection\\.Assembly::Load (regex)[/ul]
+[ul]System\\.Net\\.WebClient::\\.ctor (constructor regex)[/ul]
+
+Use cases:
+[ul]Pinpointing dangerous API calls or constructors[/ul]
+[ul]Allowing a namespace generally while blocking specific unsafe methods[/ul]
+
+Drawbacks:
+[ul]Only detects direct references; misses reflection or dynamic invocation[/ul]"
+metadata/_custom_type_script = "uid://cmu0n0fdpemj2"
+
+[sub_resource type="Resource" id="Resource_e2jlp"]
+script = ExtResource("2_s76qd")
+PageIdentifier = "Scanner Editor/Scanners/ResourceScanner"
+FriendlyName = "Resource Scanner"
+PageTitle = "Resource Scanner Properties"
+PageContent = "Inspects the leading header bytes (\"magic bytes\") of embedded manifest resources against built-in file signatures to identify hidden payloads.
+
+Configuration:
+[ul]None (no plaintext or regex patterns; detection is automatic)[/ul]
+
+Examples (built-in detections):
+[ul]PE executables / DLLs (MZ header)[/ul]
+[ul]ZIP archives (PK header)[/ul]
+[ul]Other common embedded binary formats[/ul]
+
+Use cases:
+[ul]Uncovering dropped payloads, nested assemblies, or packed archives hidden inside resources[/ul]
+[ul]Flagging suspicious binary blobs that code-level scanners ignore[/ul]
+
+Drawbacks:
+[ul]Not customizable; relies strictly on built-in magic byte signatures[/ul]
+[ul]Will miss encrypted, obfuscated, or resources without headers[/ul]"
+metadata/_custom_type_script = "uid://cmu0n0fdpemj2"
+
+[node name="HelpWindow" type="Window" unique_id=794282598 node_paths=PackedStringArray("InnerWindow")]
+oversampling_override = 1.0
+position = Vector2i(0, 36)
+size = Vector2i(960, 540)
+visible = false
+force_native = true
+script = ExtResource("1_66igx")
+InnerWindow = NodePath("HelpWindow_Outer")
+
+[node name="HelpWindow_Outer" parent="." unique_id=1288556358 instance=ExtResource("1_2jwyo")]
+size_flags_horizontal = 3
+size_flags_vertical = 3
+HelpWindowTitle = "Peytral Help"
+PageData = [SubResource("Resource_66igx"), SubResource("Resource_4r2kd"), SubResource("Resource_awu74"), SubResource("Resource_jkw7s"), SubResource("Resource_uyi02"), SubResource("Resource_e2jlp")]
+FolderIcon = ExtResource("2_m0p7n")
+TopicIcon = ExtResource("3_s76qd")
