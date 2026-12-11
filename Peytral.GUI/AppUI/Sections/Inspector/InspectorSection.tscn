@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://da0yt3ttuljon" path="res://AppUI/Sections/Inspector/Tabs/ScanResults/ScanResultsTab.tscn" id="5_js41s"]
 [ext_resource type="Texture2D" uid="uid://cm3r72ip6au03" path="res://AppUI/Sections/Inspector/Settings.png" id="5_l388k"]
 [ext_resource type="PackedScene" uid="uid://gsyf4s8pr4dd" path="res://AppUI/Sections/Inspector/Tabs/ResourceView/ResourceViewTab.tscn" id="6_g76l4"]
+[ext_resource type="Texture2D" uid="uid://oddgsxet48u8" path="res://AppUI/Sections/Inspector/Help.png" id="6_vbvg0"]
 [ext_resource type="PackedScene" uid="uid://bu5ioy27taofa" path="res://AppUI/Sections/Inspector/Tabs/SourceView/SourceViewTab.tscn" id="7_12ou4"]
 [ext_resource type="Texture2D" uid="uid://dj7xsk33q74ua" path="res://icon.png" id="9_y56gs"]
 [ext_resource type="PackedScene" uid="uid://c7vaf1nt4o1f1" path="res://AppUI/Sections/Inspector/Tabs/Logging/LoggingTab.tscn" id="10_xwm5q"]
@@ -18,7 +19,7 @@ font_size = 18
 outline_size = 2
 outline_color = Color(0, 0, 0, 1)
 
-[node name="InspectorSection" type="VBoxContainer" unique_id=1511083990 node_paths=PackedStringArray("BtnNew", "BtnSave", "BtnClose", "BtnConfig", "BtnSwitch", "Config")]
+[node name="InspectorSection" type="VBoxContainer" unique_id=1511083990 node_paths=PackedStringArray("BtnNew", "BtnSave", "BtnClose", "BtnConfig", "BtnHelp", "BtnSwitch", "Config")]
 custom_minimum_size = Vector2(32, 32)
 anchors_preset = 15
 anchor_right = 1.0
@@ -31,6 +32,7 @@ BtnNew = NodePath("QuickbarPanel/QuickbarLayout/BtnNew")
 BtnSave = NodePath("QuickbarPanel/QuickbarLayout/BtnSave")
 BtnClose = NodePath("QuickbarPanel/QuickbarLayout/BtnClose")
 BtnConfig = NodePath("QuickbarPanel/QuickbarLayout/BtnSettings")
+BtnHelp = NodePath("QuickbarPanel/QuickbarLayout/BtnHelp")
 BtnSwitch = NodePath("QuickbarPanel/QuickbarLayout/RightButtons/BtnSwitch")
 Config = NodePath("ConfigWindow")
 metadata/_custom_type_script = "uid://dy2nsqbpo6e8u"
@@ -72,6 +74,14 @@ custom_minimum_size = Vector2(105, 48)
 layout_mode = 2
 text = "Config"
 icon = ExtResource("5_l388k")
+expand_icon = true
+
+[node name="BtnHelp" type="Button" parent="QuickbarPanel/QuickbarLayout" unique_id=1746406226]
+custom_minimum_size = Vector2(105, 48)
+layout_mode = 2
+text = "Help
+"
+icon = ExtResource("6_vbvg0")
 expand_icon = true
 
 [node name="RightButtons" type="VBoxContainer" parent="QuickbarPanel/QuickbarLayout" unique_id=1843335219]

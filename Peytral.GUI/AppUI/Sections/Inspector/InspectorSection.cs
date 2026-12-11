@@ -16,6 +16,8 @@ public partial class InspectorSection : VBoxContainer
   [Export]
   public Button BtnConfig;
   [Export]
+  public Button BtnHelp;
+  [Export]
   public Button BtnSwitch;
   [Export, ExportGroup("Other")]
   public ConfigWindow Config;
@@ -27,6 +29,7 @@ public partial class InspectorSection : VBoxContainer
     BtnSave.Pressed += OpenExportDialogue;
     BtnClose.Pressed += DocumentManager.CloseDocument;
     BtnConfig.Pressed += () => Config.PopupCentered();
+    BtnHelp.Pressed += () => HelpDialog.Instance.PopupCentered();
   }
 
   private void OpenDialogue() =>
